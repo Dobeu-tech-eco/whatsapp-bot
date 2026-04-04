@@ -56,6 +56,9 @@ router.post("/messages", async (req, res): Promise<void> => {
   let status = "sent";
   try {
     waMessageId = await sendWhatsAppMessage(to, message);
+    if (waMessageId === null) {
+      status = "failed";
+    }
   } catch (_err) {
     status = "failed";
   }

@@ -5,19 +5,21 @@ import { UpdateConfigBody, GetConfigResponse, UpdateConfigResponse } from "@work
 
 const router: IRouter = Router();
 
-async function getConfigMap(): Promise<Record<string, string>> {
-  const rows = await db.select().from(botConfigTable);
-  return Object.fromEntries(rows.map((r) => [r.key, r.value]));
+type ConfigRow = { key: string; value: string; updatedAt: Date };
+
+async function getConfigRows(): Promise<ConfigRow[]> {
+  return db.select().from(botConfigTable);
 }
 
-function buildConfigResponse(map: Record<string, string>) {
-  const rows = Object.entries(map).map(([key, value]) => ({
-    key,
-    value,
-    updatedAt: new Date().toISOString(),
+function buildConfigResponse(rows: ConfigRow[]) {
+  const map = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+  const items = rows.map((r) => ({
+    key: r.key,
+    value: r.value,
+    updatedAt: r.updatedAt.toISOString(),
   }));
   return {
-    items: rows,
+    items,
     botEnabled: map["bot_enabled"] !== "false",
     phoneNumberId: map["phone_number_id"] ?? null,
     apiVersion: map["api_version"] ?? "v23.0",
@@ -25,8 +27,8 @@ function buildConfigResponse(map: Record<string, string>) {
 }
 
 router.get("/config", async (req, res): Promise<void> => {
-  const map = await getConfigMap();
-  res.json(GetConfigResponse.parse(buildConfigResponse(map)));
+  const rows = await getConfigRows();
+  res.json(GetConfigResponse.parse(buildConfigResponse(rows)));
 });
 
 router.patch("/config", async (req, res): Promise<void> => {
@@ -63,8 +65,8 @@ router.patch("/config", async (req, res): Promise<void> => {
       });
   }
 
-  const map = await getConfigMap();
-  res.json(UpdateConfigResponse.parse(buildConfigResponse(map)));
+  const rows = await getConfigRows();
+  res.json(UpdateConfigResponse.parse(buildConfigResponse(rows)));
 });
 
 export default router;

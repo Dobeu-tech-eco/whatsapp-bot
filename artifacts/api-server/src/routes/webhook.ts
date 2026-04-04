@@ -1,14 +1,12 @@
 import { Router, type IRouter } from "express";
 import { db, webhookEventsTable, messageLogTable, messageRulesTable, botConfigTable } from "@workspace/db";
 import { eq, and } from "drizzle-orm";
-import { ReceiveWebhookResponse, VerifyWebhookQueryParams } from "@workspace/api-zod";
+import { ReceiveWebhookResponse } from "@workspace/api-zod";
 import { sendWhatsAppMessage, matchesRule } from "../lib/whatsapp";
 
 const router: IRouter = Router();
 
 router.get("/webhook", async (req, res): Promise<void> => {
-  const params = VerifyWebhookQueryParams.safeParse(req.query);
-
   const mode = req.query["hub.mode"];
   const token = req.query["hub.verify_token"];
   const challenge = req.query["hub.challenge"];
@@ -122,7 +120,7 @@ router.post("/webhook", async (req, res): Promise<void> => {
               toNumber: from,
               messageText: matchedRule.replyText,
               waMessageId: outboundId ?? undefined,
-              status: "sent",
+              status: outboundId !== null ? "sent" : "failed",
             });
           } catch (err) {
             req.log.error({ err }, "Failed to send auto-reply");
