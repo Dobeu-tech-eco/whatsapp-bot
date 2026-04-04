@@ -13,7 +13,8 @@ router.get("/webhook", async (req, res): Promise<void> => {
   const token = req.query["hub.verify_token"];
   const challenge = req.query["hub.challenge"];
 
-  const envToken = process.env.WHATSAPP_VERIFY_TOKEN;
+  const envToken =
+    process.env.VERIFY_TOKEN || process.env.WHATSAPP_VERIFY_TOKEN;
 
   if (mode === "subscribe" && token === envToken && envToken) {
     req.log.info("Webhook verified successfully");

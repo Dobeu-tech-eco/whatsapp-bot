@@ -13,11 +13,19 @@ async function getEffectiveConfig(): Promise<{
   const map: Record<string, string> = Object.fromEntries(rows.map((r) => [r.key, r.value]));
 
   return {
-    accessToken: process.env.WHATSAPP_ACCESS_TOKEN ?? "",
+    accessToken:
+      process.env.ACCESS_TOKEN ||
+      process.env.WHATSAPP_ACCESS_TOKEN ||
+      "",
     phoneNumberId:
-      map["phone_number_id"] || process.env.WHATSAPP_PHONE_NUMBER_ID || "",
+      map["phone_number_id"] ||
+      process.env.PHONE_NUMBER_ID ||
+      process.env.WHATSAPP_PHONE_NUMBER_ID ||
+      "",
     apiVersion:
-      map["api_version"] || process.env.WHATSAPP_API_VERSION || "v23.0",
+      map["api_version"] ||
+      process.env.WHATSAPP_API_VERSION ||
+      "v23.0",
   };
 }
 

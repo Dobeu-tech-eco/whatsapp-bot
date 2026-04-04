@@ -40,12 +40,12 @@ A WhatsApp automation bot framework using the official WhatsApp Business Cloud A
 ## Environment Variables
 
 Required secrets (set via Replit Secrets):
-- `WHATSAPP_ACCESS_TOKEN` — permanent access token from Meta Business System User
-- `WHATSAPP_PHONE_NUMBER_ID` — phone number ID from WhatsApp product setup
-- `WHATSAPP_VERIFY_TOKEN` — your chosen webhook verification token
+- `ACCESS_TOKEN` — permanent access token from Meta Business System User (also accepts `WHATSAPP_ACCESS_TOKEN`)
+- `PHONE_NUMBER_ID` — phone number ID from WhatsApp product setup (also accepts `WHATSAPP_PHONE_NUMBER_ID`; can also be set via the Configuration UI)
+- `VERIFY_TOKEN` — your chosen webhook verification token (also accepts `WHATSAPP_VERIFY_TOKEN`; can also be set via the Configuration UI)
 
 Non-secret env vars:
-- `WHATSAPP_API_VERSION` — Graph API version (default: v23.0)
+- `WHATSAPP_API_VERSION` — Graph API version (default: v23.0; can also be set via the Configuration UI)
 
 ## WhatsApp Setup
 
