@@ -14,3 +14,232 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * Meta webhook verification challenge
+ * @summary Verify webhook
+ */
+export const VerifyWebhookQueryParams = zod.object({
+  "hub.mode": zod.coerce.string().optional(),
+  "hub.verify_token": zod.coerce.string().optional(),
+  "hub.challenge": zod.coerce.string().optional(),
+});
+
+/**
+ * Handle incoming WhatsApp messages and status updates
+ * @summary Receive webhook events
+ */
+export const ReceiveWebhookBody = zod.record(zod.string(), zod.unknown());
+
+export const ReceiveWebhookResponse = zod.object({
+  status: zod.string(),
+});
+
+/**
+ * Returns a paginated list of all sent and received messages
+ * @summary List message log
+ */
+export const listMessagesQueryLimitDefault = 50;
+export const listMessagesQueryOffsetDefault = 0;
+
+export const ListMessagesQueryParams = zod.object({
+  limit: zod.coerce.number().default(listMessagesQueryLimitDefault),
+  offset: zod.coerce.number().default(listMessagesQueryOffsetDefault),
+  direction: zod.enum(["inbound", "outbound"]).optional(),
+});
+
+export const ListMessagesResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      direction: zod.enum(["inbound", "outbound"]),
+      fromNumber: zod.string(),
+      toNumber: zod.string(),
+      messageText: zod.string(),
+      waMessageId: zod.string().nullish(),
+      status: zod.string(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  total: zod.number(),
+});
+
+/**
+ * Send a text message to a WhatsApp number
+ * @summary Send a WhatsApp message
+ */
+export const SendMessageBody = zod.object({
+  to: zod.string(),
+  message: zod.string(),
+});
+
+/**
+ * Returns aggregate message counts and recent activity
+ * @summary Get message statistics
+ */
+export const GetMessageStatsResponse = zod.object({
+  totalInbound: zod.number(),
+  totalOutbound: zod.number(),
+  todayInbound: zod.number(),
+  todayOutbound: zod.number(),
+  recentMessages: zod.array(
+    zod.object({
+      id: zod.number(),
+      direction: zod.enum(["inbound", "outbound"]),
+      fromNumber: zod.string(),
+      toNumber: zod.string(),
+      messageText: zod.string(),
+      waMessageId: zod.string().nullish(),
+      status: zod.string(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * Returns a paginated list of raw webhook events
+ * @summary List webhook events
+ */
+export const listWebhookEventsQueryLimitDefault = 50;
+export const listWebhookEventsQueryOffsetDefault = 0;
+
+export const ListWebhookEventsQueryParams = zod.object({
+  limit: zod.coerce.number().default(listWebhookEventsQueryLimitDefault),
+  offset: zod.coerce.number().default(listWebhookEventsQueryOffsetDefault),
+});
+
+export const ListWebhookEventsResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      eventType: zod.string(),
+      rawPayload: zod.record(zod.string(), zod.unknown()),
+      processedAt: zod.coerce.date().nullish(),
+      createdAt: zod.coerce.date(),
+    }),
+  ),
+  total: zod.number(),
+});
+
+/**
+ * Returns all bot configuration key-value pairs
+ * @summary Get bot configuration
+ */
+export const GetConfigResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      key: zod.string(),
+      value: zod.string(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
+  botEnabled: zod.boolean(),
+  phoneNumberId: zod.string().nullish(),
+  apiVersion: zod.string(),
+});
+
+/**
+ * Update one or more bot configuration values
+ * @summary Update bot configuration
+ */
+export const UpdateConfigBody = zod.object({
+  botEnabled: zod.boolean().optional(),
+  phoneNumberId: zod.string().optional(),
+  apiVersion: zod.string().optional(),
+  verifyToken: zod.string().optional(),
+});
+
+export const UpdateConfigResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      key: zod.string(),
+      value: zod.string(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
+  botEnabled: zod.boolean(),
+  phoneNumberId: zod.string().nullish(),
+  apiVersion: zod.string(),
+});
+
+/**
+ * Returns all keyword-to-reply automation rules
+ * @summary List message rules
+ */
+export const ListRulesResponse = zod.object({
+  items: zod.array(
+    zod.object({
+      id: zod.number(),
+      keyword: zod.string(),
+      matchType: zod.enum(["exact", "contains", "starts_with"]),
+      replyText: zod.string(),
+      isActive: zod.boolean(),
+      priority: zod.number(),
+      createdAt: zod.coerce.date(),
+      updatedAt: zod.coerce.date(),
+    }),
+  ),
+});
+
+/**
+ * Create a new keyword trigger to auto-reply rule
+ * @summary Create a message rule
+ */
+export const CreateRuleBody = zod.object({
+  keyword: zod.string(),
+  matchType: zod.enum(["exact", "contains", "starts_with"]).optional(),
+  replyText: zod.string(),
+  isActive: zod.boolean().optional(),
+  priority: zod.number().optional(),
+});
+
+/**
+ * @summary Get a rule
+ */
+export const GetRuleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetRuleResponse = zod.object({
+  id: zod.number(),
+  keyword: zod.string(),
+  matchType: zod.enum(["exact", "contains", "starts_with"]),
+  replyText: zod.string(),
+  isActive: zod.boolean(),
+  priority: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Update a rule
+ */
+export const UpdateRuleParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateRuleBody = zod.object({
+  keyword: zod.string().optional(),
+  matchType: zod.enum(["exact", "contains", "starts_with"]).optional(),
+  replyText: zod.string().optional(),
+  isActive: zod.boolean().optional(),
+  priority: zod.number().optional(),
+});
+
+export const UpdateRuleResponse = zod.object({
+  id: zod.number(),
+  keyword: zod.string(),
+  matchType: zod.enum(["exact", "contains", "starts_with"]),
+  replyText: zod.string(),
+  isActive: zod.boolean(),
+  priority: zod.number(),
+  createdAt: zod.coerce.date(),
+  updatedAt: zod.coerce.date(),
+});
+
+/**
+ * @summary Delete a rule
+ */
+export const DeleteRuleParams = zod.object({
+  id: zod.coerce.number(),
+});

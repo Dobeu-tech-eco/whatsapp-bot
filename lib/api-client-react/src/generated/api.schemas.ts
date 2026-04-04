@@ -8,3 +8,166 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface WebhookAck {
+  status: string;
+}
+
+export type MessageLogItemDirection =
+  (typeof MessageLogItemDirection)[keyof typeof MessageLogItemDirection];
+
+export const MessageLogItemDirection = {
+  inbound: "inbound",
+  outbound: "outbound",
+} as const;
+
+export interface MessageLogItem {
+  id: number;
+  direction: MessageLogItemDirection;
+  fromNumber: string;
+  toNumber: string;
+  messageText: string;
+  /** @nullable */
+  waMessageId?: string | null;
+  status: string;
+  createdAt: string;
+}
+
+export interface MessageLogList {
+  items: MessageLogItem[];
+  total: number;
+}
+
+export interface SendMessageBody {
+  to: string;
+  message: string;
+}
+
+export interface MessageStats {
+  totalInbound: number;
+  totalOutbound: number;
+  todayInbound: number;
+  todayOutbound: number;
+  recentMessages: MessageLogItem[];
+}
+
+export type WebhookEventRawPayload = { [key: string]: unknown };
+
+export interface WebhookEvent {
+  id: number;
+  eventType: string;
+  rawPayload: WebhookEventRawPayload;
+  /** @nullable */
+  processedAt?: string | null;
+  createdAt: string;
+}
+
+export interface WebhookEventList {
+  items: WebhookEvent[];
+  total: number;
+}
+
+export interface BotConfigItem {
+  key: string;
+  value: string;
+  updatedAt: string;
+}
+
+export interface BotConfig {
+  items: BotConfigItem[];
+  botEnabled: boolean;
+  /** @nullable */
+  phoneNumberId?: string | null;
+  apiVersion: string;
+}
+
+export interface UpdateConfigBody {
+  botEnabled?: boolean;
+  phoneNumberId?: string;
+  apiVersion?: string;
+  verifyToken?: string;
+}
+
+export type RuleMatchType = (typeof RuleMatchType)[keyof typeof RuleMatchType];
+
+export const RuleMatchType = {
+  exact: "exact",
+  contains: "contains",
+  starts_with: "starts_with",
+} as const;
+
+export interface Rule {
+  id: number;
+  keyword: string;
+  matchType: RuleMatchType;
+  replyText: string;
+  isActive: boolean;
+  priority: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RuleList {
+  items: Rule[];
+}
+
+export type CreateRuleBodyMatchType =
+  (typeof CreateRuleBodyMatchType)[keyof typeof CreateRuleBodyMatchType];
+
+export const CreateRuleBodyMatchType = {
+  exact: "exact",
+  contains: "contains",
+  starts_with: "starts_with",
+} as const;
+
+export interface CreateRuleBody {
+  keyword: string;
+  matchType?: CreateRuleBodyMatchType;
+  replyText: string;
+  isActive?: boolean;
+  priority?: number;
+}
+
+export type UpdateRuleBodyMatchType =
+  (typeof UpdateRuleBodyMatchType)[keyof typeof UpdateRuleBodyMatchType];
+
+export const UpdateRuleBodyMatchType = {
+  exact: "exact",
+  contains: "contains",
+  starts_with: "starts_with",
+} as const;
+
+export interface UpdateRuleBody {
+  keyword?: string;
+  matchType?: UpdateRuleBodyMatchType;
+  replyText?: string;
+  isActive?: boolean;
+  priority?: number;
+}
+
+export type VerifyWebhookParams = {
+  "hub.mode"?: string;
+  "hub.verify_token"?: string;
+  "hub.challenge"?: string;
+};
+
+export type ReceiveWebhookBody = { [key: string]: unknown };
+
+export type ListMessagesParams = {
+  limit?: number;
+  offset?: number;
+  direction?: ListMessagesDirection;
+};
+
+export type ListMessagesDirection =
+  (typeof ListMessagesDirection)[keyof typeof ListMessagesDirection];
+
+export const ListMessagesDirection = {
+  inbound: "inbound",
+  outbound: "outbound",
+} as const;
+
+export type ListWebhookEventsParams = {
+  limit?: number;
+  offset?: number;
+};

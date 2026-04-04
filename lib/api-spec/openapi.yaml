@@ -10,6 +10,14 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: webhook
+    description: WhatsApp webhook operations
+  - name: messages
+    description: Message log operations
+  - name: config
+    description: Bot configuration operations
+  - name: rules
+    description: Message rule operations
 paths:
   /healthz:
     get:
@@ -24,6 +32,273 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /webhook:
+    get:
+      operationId: verifyWebhook
+      tags: [webhook]
+      summary: Verify webhook
+      description: Meta webhook verification challenge
+      parameters:
+        - name: hub.mode
+          in: query
+          schema:
+            type: string
+        - name: hub.verify_token
+          in: query
+          schema:
+            type: string
+        - name: hub.challenge
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Verification successful
+          content:
+            text/plain:
+              schema:
+                type: string
+        "403":
+          description: Forbidden
+    post:
+      operationId: receiveWebhook
+      tags: [webhook]
+      summary: Receive webhook events
+      description: Handle incoming WhatsApp messages and status updates
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+      responses:
+        "200":
+          description: Event received
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookAck"
+
+  /messages:
+    get:
+      operationId: listMessages
+      tags: [messages]
+      summary: List message log
+      description: Returns a paginated list of all sent and received messages
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+        - name: direction
+          in: query
+          schema:
+            type: string
+            enum: [inbound, outbound]
+      responses:
+        "200":
+          description: Message list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageLogList"
+    post:
+      operationId: sendMessage
+      tags: [messages]
+      summary: Send a WhatsApp message
+      description: Send a text message to a WhatsApp number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendMessageBody"
+      responses:
+        "201":
+          description: Message sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageLogItem"
+        "400":
+          description: Invalid request
+        "500":
+          description: Send failed
+
+  /messages/stats:
+    get:
+      operationId: getMessageStats
+      tags: [messages]
+      summary: Get message statistics
+      description: Returns aggregate message counts and recent activity
+      responses:
+        "200":
+          description: Statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MessageStats"
+
+  /webhook-events:
+    get:
+      operationId: listWebhookEvents
+      tags: [webhook]
+      summary: List webhook events
+      description: Returns a paginated list of raw webhook events
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 50
+        - name: offset
+          in: query
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Webhook event list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WebhookEventList"
+
+  /config:
+    get:
+      operationId: getConfig
+      tags: [config]
+      summary: Get bot configuration
+      description: Returns all bot configuration key-value pairs
+      responses:
+        "200":
+          description: Configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotConfig"
+    patch:
+      operationId: updateConfig
+      tags: [config]
+      summary: Update bot configuration
+      description: Update one or more bot configuration values
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateConfigBody"
+      responses:
+        "200":
+          description: Updated configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BotConfig"
+
+  /rules:
+    get:
+      operationId: listRules
+      tags: [rules]
+      summary: List message rules
+      description: Returns all keyword-to-reply automation rules
+      responses:
+        "200":
+          description: Rules list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RuleList"
+    post:
+      operationId: createRule
+      tags: [rules]
+      summary: Create a message rule
+      description: Create a new keyword trigger to auto-reply rule
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRuleBody"
+      responses:
+        "201":
+          description: Rule created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rule"
+        "400":
+          description: Invalid request
+
+  /rules/{id}:
+    get:
+      operationId: getRule
+      tags: [rules]
+      summary: Get a rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rule"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateRule
+      tags: [rules]
+      summary: Update a rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateRuleBody"
+      responses:
+        "200":
+          description: Updated rule
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Rule"
+        "404":
+          description: Not found
+    delete:
+      operationId: deleteRule
+      tags: [rules]
+      summary: Delete a rule
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +309,241 @@ components:
       required:
         - status
 
+    WebhookAck:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    MessageLogItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        direction:
+          type: string
+          enum: [inbound, outbound]
+        fromNumber:
+          type: string
+        toNumber:
+          type: string
+        messageText:
+          type: string
+        waMessageId:
+          type: ["string", "null"]
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - direction
+        - fromNumber
+        - toNumber
+        - messageText
+        - status
+        - createdAt
+
+    MessageLogList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageLogItem"
+        total:
+          type: integer
+      required:
+        - items
+        - total
+
+    SendMessageBody:
+      type: object
+      properties:
+        to:
+          type: string
+        message:
+          type: string
+      required:
+        - to
+        - message
+
+    MessageStats:
+      type: object
+      properties:
+        totalInbound:
+          type: integer
+        totalOutbound:
+          type: integer
+        todayInbound:
+          type: integer
+        todayOutbound:
+          type: integer
+        recentMessages:
+          type: array
+          items:
+            $ref: "#/components/schemas/MessageLogItem"
+      required:
+        - totalInbound
+        - totalOutbound
+        - todayInbound
+        - todayOutbound
+        - recentMessages
+
+    WebhookEvent:
+      type: object
+      properties:
+        id:
+          type: integer
+        eventType:
+          type: string
+        rawPayload:
+          type: object
+          additionalProperties: true
+        processedAt:
+          type: ["string", "null"]
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - eventType
+        - rawPayload
+        - createdAt
+
+    WebhookEventList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/WebhookEvent"
+        total:
+          type: integer
+      required:
+        - items
+        - total
+
+    BotConfigItem:
+      type: object
+      properties:
+        key:
+          type: string
+        value:
+          type: string
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - key
+        - value
+        - updatedAt
+
+    BotConfig:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/BotConfigItem"
+        botEnabled:
+          type: boolean
+        phoneNumberId:
+          type: ["string", "null"]
+        apiVersion:
+          type: string
+      required:
+        - items
+        - botEnabled
+        - apiVersion
+
+    UpdateConfigBody:
+      type: object
+      properties:
+        botEnabled:
+          type: boolean
+        phoneNumberId:
+          type: string
+        apiVersion:
+          type: string
+        verifyToken:
+          type: string
+
+    Rule:
+      type: object
+      properties:
+        id:
+          type: integer
+        keyword:
+          type: string
+        matchType:
+          type: string
+          enum: [exact, contains, starts_with]
+        replyText:
+          type: string
+        isActive:
+          type: boolean
+        priority:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - keyword
+        - matchType
+        - replyText
+        - isActive
+        - priority
+        - createdAt
+        - updatedAt
+
+    RuleList:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Rule"
+      required:
+        - items
+
+    CreateRuleBody:
+      type: object
+      properties:
+        keyword:
+          type: string
+        matchType:
+          type: string
+          enum: [exact, contains, starts_with]
+        replyText:
+          type: string
+        isActive:
+          type: boolean
+        priority:
+          type: integer
+      required:
+        - keyword
+        - replyText
+
+    UpdateRuleBody:
+      type: object
+      properties:
+        keyword:
+          type: string
+        matchType:
+          type: string
+          enum: [exact, contains, starts_with]
+        replyText:
+          type: string
+        isActive:
+          type: boolean
+        priority:
+          type: integer
