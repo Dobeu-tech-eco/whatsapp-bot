@@ -1,18 +1,28 @@
 import axios from "axios";
+import { db, botConfigTable } from "@workspace/db";
 import { logger } from "./logger";
 
 const BASE_URL = "https://graph.facebook.com";
 
-function getConfig() {
+async function getEffectiveConfig(): Promise<{
+  accessToken: string;
+  phoneNumberId: string;
+  apiVersion: string;
+}> {
+  const rows = await db.select().from(botConfigTable);
+  const map: Record<string, string> = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+
   return {
     accessToken: process.env.WHATSAPP_ACCESS_TOKEN ?? "",
-    phoneNumberId: process.env.WHATSAPP_PHONE_NUMBER_ID ?? "",
-    apiVersion: process.env.WHATSAPP_API_VERSION ?? "v23.0",
+    phoneNumberId:
+      map["phone_number_id"] || process.env.WHATSAPP_PHONE_NUMBER_ID || "",
+    apiVersion:
+      map["api_version"] || process.env.WHATSAPP_API_VERSION || "v23.0",
   };
 }
 
 export async function sendWhatsAppMessage(to: string, message: string): Promise<string | null> {
-  const { accessToken, phoneNumberId, apiVersion } = getConfig();
+  const { accessToken, phoneNumberId, apiVersion } = await getEffectiveConfig();
 
   if (!accessToken || !phoneNumberId) {
     logger.warn("WhatsApp credentials not configured — message not sent");

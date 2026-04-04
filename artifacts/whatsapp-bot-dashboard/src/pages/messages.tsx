@@ -43,7 +43,7 @@ export default function Messages() {
         setSendMsg("");
         queryClient.invalidateQueries({ queryKey: getListMessagesQueryKey() });
       },
-      onError: (err: any) => {
+      onError: (err: Error) => {
         toast({ title: "Failed to send", description: err?.message || "Unknown error", variant: "destructive" });
       }
     });
@@ -104,7 +104,7 @@ export default function Messages() {
 
       <div className="flex gap-4 items-center">
         <div className="w-[200px]">
-          <Select value={direction} onValueChange={(v: any) => { setDirection(v); setPage(0); }}>
+          <Select value={direction} onValueChange={(v: "all" | "inbound" | "outbound") => { setDirection(v); setPage(0); }}>
             <SelectTrigger data-testid="select-direction">
               <SelectValue placeholder="Filter by direction" />
             </SelectTrigger>

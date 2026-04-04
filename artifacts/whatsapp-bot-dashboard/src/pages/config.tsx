@@ -32,7 +32,7 @@ export default function Config() {
         botEnabled: config.botEnabled,
         phoneNumberId: config.phoneNumberId || "",
         apiVersion: config.apiVersion || "",
-        verifyToken: config.items.find(i => i.key === "verifyToken")?.value || "",
+        verifyToken: config.items.find(i => i.key === "verify_token")?.value || "",
       });
       initialized.current = true;
     }
@@ -44,7 +44,7 @@ export default function Config() {
         toast({ title: "Configuration saved" });
         queryClient.invalidateQueries({ queryKey: getGetConfigQueryKey() });
       },
-      onError: (err: any) => {
+      onError: (err: Error) => {
         toast({ title: "Failed to save", description: err?.message, variant: "destructive" });
       }
     });

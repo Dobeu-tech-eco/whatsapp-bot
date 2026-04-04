@@ -105,7 +105,7 @@ export default function Rules() {
           setDialogOpen(false);
           toast({ title: "Rule updated" });
         },
-        onError: (err: any) => {
+        onError: (err: Error) => {
           toast({ title: "Error", description: err?.message || "Failed to update rule", variant: "destructive" });
         }
       });
@@ -116,7 +116,7 @@ export default function Rules() {
           setDialogOpen(false);
           toast({ title: "Rule created" });
         },
-        onError: (err: any) => {
+        onError: (err: Error) => {
           toast({ title: "Error", description: err?.message || "Failed to create rule", variant: "destructive" });
         }
       });
