@@ -40,12 +40,23 @@ A WhatsApp automation bot framework using the official WhatsApp Business Cloud A
 ## Environment Variables
 
 Required secrets (set via Replit Secrets):
-- `ACCESS_TOKEN` — permanent access token from Meta Business System User (also accepts `WHATSAPP_ACCESS_TOKEN`)
-- `PHONE_NUMBER_ID` — phone number ID from WhatsApp product setup (also accepts `WHATSAPP_PHONE_NUMBER_ID`; can also be set via the Configuration UI)
-- `VERIFY_TOKEN` — your chosen webhook verification token (also accepts `WHATSAPP_VERIFY_TOKEN`; can also be set via the Configuration UI)
+- `ACCESS_TOKEN` — permanent access token from Meta Business System User
+- `PHONE_NUMBER_ID` — phone number ID from WhatsApp product setup
+- `VERIFY_TOKEN` — your chosen webhook verification token
 
 Non-secret env vars:
-- `WHATSAPP_API_VERSION` — Graph API version (default: v23.0; can also be set via the Configuration UI)
+- `WHATSAPP_API_VERSION` — Graph API version (default: v23.0)
+
+Fallback variable names (legacy, also supported):
+- `WHATSAPP_ACCESS_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID`, `WHATSAPP_VERIFY_TOKEN`
+
+Precedence order for `PHONE_NUMBER_ID` and `VERIFY_TOKEN`:
+1. DB config (saved via Configuration UI)
+2. `PHONE_NUMBER_ID` / `VERIFY_TOKEN` env var (primary)
+3. `WHATSAPP_PHONE_NUMBER_ID` / `WHATSAPP_VERIFY_TOKEN` env var (fallback)
+
+`ACCESS_TOKEN` is read only from env vars (not stored in DB).
+API version (`WHATSAPP_API_VERSION`) can be overridden via the Configuration UI.
 
 ## WhatsApp Setup
 
